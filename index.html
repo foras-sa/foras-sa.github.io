@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#092b2c">
+<title>منصة فرص العقارية</title>
+<style>
+  html,body{margin:0;height:100%;background:#092b2c;color:#f3efe6;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  .w{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 16px}
+  .s{width:34px;height:34px;border:3px solid rgba(243,239,230,.25);border-top-color:#c9a96e;border-radius:50%;animation:r 1s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+  button{font:inherit;background:#c9a96e;color:#092b2c;border:0;border-radius:10px;padding:10px 22px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="w" id="w"><div class="s"></div><div>جاري فتح المنصة...</div></div>
+<script>
+// صفحة تحميل خفيفة: تجيب المنصة من Apps Script بدون كوكيز قوقل، فتفتح مع أي عدد حسابات وأي متصفح
+var API = 'https://script.google.com/macros/s/AKfycbyxM1G26Pr_SB0zSn3SGG_KwX8q0mLUW2k48SszROEPIXrX11gLNMSwyvahMDI13Bk1/exec';
+function load() {
+  var page = (new URLSearchParams(location.search).get('page') || '').replace(/[^a-z-]/g, '');
+  fetch(API + '?shell=1&page=' + page, {credentials: 'omit'})
+    .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+    .then(function (h) { if (h.indexOf('id="root"') < 0) throw 0; document.open(); document.write(h); document.close(); })
+    .catch(function () {
+      var w = document.getElementById('w');
+      w.innerHTML = '<div>تعذر فتح المنصة. تأكد من الإنترنت.</div>';
+      var b = document.createElement('button'); b.textContent = 'إعادة المحاولة'; b.onclick = function () { location.reload(); }; w.appendChild(b);
+    });
+}
+load();
+</script>
+</body>
+</html>
