@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#092b2c">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فرص">
+
 <title>منصة فرص العقارية</title>
 <style>
   html,body{margin:0;height:100%;background:#092b2c;color:#f3efe6;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
@@ -18,11 +26,14 @@
 <script>
 // صفحة تحميل خفيفة: تجيب المنصة من Apps Script بدون كوكيز قوقل، فتفتح مع أي عدد حسابات وأي متصفح
 var API = 'https://script.google.com/macros/s/AKfycbyxM1G26Pr_SB0zSn3SGG_KwX8q0mLUW2k48SszROEPIXrX11gLNMSwyvahMDI13Bk1/exec';
+// روابط التطبيق تنضاف للصفحة بعد التحميل عشان «إضافة للشاشة الرئيسية» تلقاها
+var HEAD = '<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="فرص">';
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/sw.js'); } catch (e) {} }
 function load() {
   var page = (new URLSearchParams(location.search).get('page') || '').replace(/[^a-z-]/g, '');
   fetch(API + '?shell=1&page=' + page, {credentials: 'omit'})
     .then(function (r) { if (!r.ok) throw 0; return r.text(); })
-    .then(function (h) { if (h.indexOf('id="root"') < 0) throw 0; document.open(); document.write(h); document.close(); })
+    .then(function (h) { if (h.indexOf('id="root"') < 0) throw 0; h = h.replace(/<head[^>]*>/i, function (m) { return m + HEAD; }); document.open(); document.write(h); document.close(); })
     .catch(function () {
       var w = document.getElementById('w');
       w.innerHTML = '<div>تعذر فتح المنصة. تأكد من الإنترنت.</div>';
