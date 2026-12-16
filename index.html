@@ -29,12 +29,17 @@ var API = 'https://script.google.com/macros/s/AKfycbyxM1G26Pr_SB0zSn3SGG_KwX8q0m
 // روابط التطبيق تنضاف للصفحة بعد التحميل عشان «إضافة للشاشة الرئيسية» تلقاها
 var HEAD = '<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="فرص">';
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/sw.js'); } catch (e) {} }
+// نسخة من صفحة المنصة محفوظة على الجهاز: تفتح فوراً، والنسخة الجديدة تنزل بالخلفية وتشتغل في الفتحة اللي بعدها
+function show(h) { h = h.replace(/<head[^>]*>/i, function (m) { return m + HEAD; }); document.open(); document.write(h); document.close(); }
 function load() {
-  var page = (new URLSearchParams(location.search).get('page') || '').replace(/[^a-z-]/g, '');
-  fetch(API + '?shell=1&page=' + page, {credentials: 'omit'})
+  var page = (new URLSearchParams(location.search).get('page') || '').replace(/[^a-z-]/g, ''), KEY = 'forsa-shell' + (page ? '-' + page : ''), cached = '';
+  try { cached = localStorage.getItem(KEY) || ''; } catch (e) {}
+  if (cached.indexOf('id="root"') < 0) cached = '';
+  var net = fetch(API + '?shell=1&page=' + page, {credentials: 'omit'})
     .then(function (r) { if (!r.ok) throw 0; return r.text(); })
-    .then(function (h) { if (h.indexOf('id="root"') < 0) throw 0; h = h.replace(/<head[^>]*>/i, function (m) { return m + HEAD; }); document.open(); document.write(h); document.close(); })
-    .catch(function () {
+    .then(function (h) { if (h.indexOf('id="root"') < 0) throw 0; try { if (h !== cached) localStorage.setItem(KEY, h); } catch (e) {} return h; });
+  if (cached) { show(cached); return; }
+  net.then(show).catch(function () {
       var w = document.getElementById('w');
       w.innerHTML = '<div>تعذر فتح المنصة. تأكد من الإنترنت.</div>';
       var b = document.createElement('button'); b.textContent = 'إعادة المحاولة'; b.onclick = function () { location.reload(); }; w.appendChild(b);
